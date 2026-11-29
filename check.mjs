@@ -4,7 +4,7 @@ const require = createRequire('/tmp/pptr/')
 const puppeteer = require('puppeteer-core')
 
 const args = process.argv.slice(2)
-const file = args.find(a => a.endsWith('.html')) || process.env.HOME + '/.agent/artifacts/system-design-course.html'
+const file = args.find(a => a.endsWith('.html')) || new URL('./.agent/artifacts/system-design-course.html', import.meta.url).pathname
 const only = (args.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean)
 const shotDir = (args.find(a => a.startsWith('--shots=')) || '--shots=/tmp/course-shots').slice(8)
 const dark = args.includes('--dark')
@@ -32,7 +32,7 @@ for (const v of views) {
   }
   const n = await p.$$eval(`.view[data-view="${v.id}"] .timeline__steps button`, bs => bs.length)
   for (let k = 0; k < n; k++) {
-    await p.click(`.view[data-view="${v.id}"] .timeline__steps button[data-k="${k}"]`)
+    await p.$eval(`.view[data-view="${v.id}"] .timeline__steps button[data-k="${k}"]`, b => b.click())
     await wait(1700)
     const issues = await p.evaluate(id => {
       const view = document.querySelector(`.view[data-view="${id}"]`)
@@ -54,11 +54,9 @@ for (const v of views) {
       for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) if (hit(bodies[i].r, bodies[j].r, 6)) out.push(`node ${bodies[i].id} overlaps node ${bodies[j].id}`)
       const stage = r(view.querySelector('.stage')), canvas = r(view.querySelector('.stage__canvas'))
       for (const pl of pills) if (pl.r.top < canvas.top - 30 || pl.r.bottom > stage.bottom || pl.r.left < stage.left || pl.r.right > stage.right) out.push(`pill "${pl.t}" outside stage`)
-      const gc = view.querySelector('.guide__content')
-      if (gc.scrollHeight > gc.clientHeight + 4) out.push(`guide text overflows by ${gc.scrollHeight - gc.clientHeight}px (scrolls)`)
       return out
     }, v.id)
-    const el = await p.$(`.view[data-view="${v.id}"] .lesson-grid`)
+    const el = await p.$(`.view[data-view="${v.id}"] .read__fig`)
     await el.screenshot({ path: `${shotDir}/${v.id}-${k + 1}.png` })
     report.push(`${v.id} step ${k + 1}/${n}: ${issues.length ? issues.join('; ') : 'ok'}`)
   }

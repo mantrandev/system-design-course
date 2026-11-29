@@ -6,7 +6,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 TEMPLATE = pathlib.Path.home() / 'Desktop/projects/mydotbot/ai/commonSkills/isopaper-html/assets/template.html'
 ARGS = [a for a in sys.argv[1:] if not a.startswith('--only=')]
 ONLY = [x for a in sys.argv[1:] if a.startswith('--only=') for x in a[7:].split(',') if x]
-OUT = pathlib.Path(ARGS[0]) if ARGS else pathlib.Path.home() / '.agent/artifacts/system-design-course.html'
+OUT = pathlib.Path(ARGS[0]) if ARGS else HERE / '.agent/artifacts/system-design-course.html'
 
 
 def swap(s, a, b, count=1):
@@ -44,7 +44,7 @@ s = swap(s, '<span class="eyebrow">Progress</span>', '<span class="eyebrow">Ti�
 s = swap_re(s, r'<main class="app-main" id="main">.*?</main>', '<main class="app-main" id="main"></main>')
 s = swap(s, '<span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span>',
          '<span><kbd>↑</kbd><kbd>↓</kbd> chọn</span><span><kbd>↵</kbd> mở</span><span><kbd>esc</kbd> đóng</span>')
-s = swap(s, '</style>', '  details.ex > summary::after{content:"Xem"}\n  details.ex[open] > summary::after{content:"Ẩn"}\n</style>')
+s = swap(s, '</style>', '  details.ex > summary::after{content:"Xem"}\n  details.ex[open] > summary::after{content:"Ẩn"}\n' + (HERE / 'read.css').read_text() + '</style>')
 
 chapters = sorted(p for p in (HERE / 'chapters').glob('*.js') if not ONLY or p.name.split('-')[0] in ONLY)
 data = '\n'.join(p.read_text() for p in chapters)

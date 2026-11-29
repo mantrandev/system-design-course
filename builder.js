@@ -41,17 +41,135 @@
     `<span><i class="lg${k && k !== 'req' ? ' lg--' + k : ''}">${k === 'fail' ? '×' : ''}</i>${esc(label)}</span>`).join('')
   const goals = c => (c.goals || []).map(([text, at]) => `<li data-at="${at}"><span class="check"></span>${esc(text)}</li>`).join('')
 
+  const callout = c => c ? `<div class="callout callout--${esc(c.kind || 'insight')}"><span class="callout__icon" data-icon="${esc(c.kind || 'insight')}"></span><div>${c.title ? `<div class="callout__title">${c.title}</div>` : ''}<p>${c.text}</p></div></div>` : ''
+  const changes = list => list && list.length ? `<div class="changes"><div class="eyebrow">Thay đổi</div><ul>${list.map(([s, t]) => `<li class="chg chg--${s === '+' ? 'add' : s === '~' ? 'mod' : 'del'}"><b>${s === '-' ? '−' : s}</b>${t}</li>`).join('')}</ul></div>` : ''
+  const terms = c => {
+    const seen = new Map()
+    c.scene.steps.forEach(st => {
+      const re = /<span class="term">([^<]+)<\/span>\s*\(([^)]+)\)/g
+      let m
+      while ((m = re.exec(st.body || ''))) if (!seen.has(m[1].toLowerCase())) seen.set(m[1].toLowerCase(), [m[1], m[2]])
+    })
+    return [...seen.values()]
+  }
+  const pager = `<div class="view-nav"><button class="btn-ghost" type="button" data-view-step="-1">${LEFT}<span class="view-nav__label">Lùi</span></button>` +
+    `<button class="btn-pop btn-next" type="button" data-view-step="1"><span class="btn-next__label" data-prefix="Bài sau: ">Bài sau</span>${RIGHT}</button></div>`
+  const TOC = {}
+
   main.innerHTML = COURSE.map(c => {
     if (c.scene) {
-      return `<section class="view view--lesson" data-view="${c.id}" data-area="${c.area || 'learn'}" data-scene="${c.id}" hidden><div class="lesson-grid"><div class="sheet">${head(c)}` +
-        `<div class="stage"><div class="stage__hud"></div><div class="stage__tools"></div><div class="stage__canvas"><svg class="stage-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title)}"></svg></div>` +
-        `<div class="stage__legend">${legend(c)}</div></div><div class="card timeline"></div></div>` +
-        `<div class="rail"><div class="card guide"></div><div class="card goals"><div class="eyebrow">Bạn sẽ học</div><ul>${goals(c)}</ul></div></div></div></section>`
+      const steps = c.scene.steps, gl = terms(c), ex = EXERCISES[c.id] || []
+      const toc = steps.map((st, k) => [`${c.id}-s${k + 1}`, st.short || st.title])
+      const secs = steps.map((st, k) => {
+        const ch = st.chapter || []
+        return `<section class="read__sec" id="${c.id}-s${k + 1}" data-step="${k}"><div class="read__kicker"><span class="read__no">${k + 1}</span>${esc(ch[0] || 'Bước ' + (k + 1))}</div>` +
+          `<h2>${st.title}</h2>${st.body || ''}${callout(st.callout)}${changes(st.changes)}</section>`
+      })
+      if (gl.length) {
+        toc.push([c.id + '-terms', 'Thuật ngữ'])
+        secs.push(`<section class="read__sec" id="${c.id}-terms" data-step="${steps.length - 1}"><div class="read__kicker">Ôn lại</div><h2>Thuật ngữ</h2><dl class="gloss">${gl.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl></section>`)
+      }
+      if (ex.length) {
+        toc.push([c.id + '-ex', 'Bài tập'])
+        secs.push(`<section class="read__sec" id="${c.id}-ex" data-step="${steps.length - 1}"><div class="read__kicker">Tự kiểm tra</div><h2>Bài tập</h2><p>Tự trả lời trước, rồi mới mở đáp án.</p>` +
+          ex.map(([q, a], k) => `<details class="ex"><summary><span class="exno">${k + 1}</span><span>${q}</span></summary><div class="sol">${a}</div></details>`).join('') + `</section>`)
+      }
+      TOC[c.id] = toc
+      return `<section class="view view--lesson view--read" data-view="${c.id}" data-area="${c.area || 'learn'}" data-scene="${c.id}" hidden><div class="sheet read">` +
+        `<div class="read__head">${head(c)}<div class="card goals"><div class="eyebrow">Bạn sẽ học</div><ul>${goals(c)}</ul></div>` +
+        `<p class="read__how">Sơ đồ bên cạnh chạy theo đoạn bạn đang đọc. Bấm số bước hoặc dùng <kbd>←</kbd> <kbd>→</kbd> để đi nhanh.</p></div>` +
+        `<aside class="read__fig"><div class="stage"><div class="stage__hud"></div><div class="stage__tools"></div><div class="stage__canvas"><svg class="stage-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.title)}"></svg></div>` +
+        `<div class="stage__legend">${legend(c)}</div></div><div class="card guide"></div><div class="card timeline"></div></aside>` +
+        `<article class="read__main">${secs.join('')}${pager}<p class="foot">${FOOT}</p></article></div></section>`
     }
-    return `<section class="view view--doc" data-view="${c.id}" data-area="${c.area || 'learn'}" hidden><div class="sheet">${head(c)}<div class="doc__body">${c.html}` +
+    return `<section class="view view--doc view--prose" data-view="${c.id}" data-area="${c.area || 'learn'}" hidden><div class="sheet">${head(c)}<div class="doc__body">${c.html}` +
       `<div class="card task"><div class="task__top"><h3>${esc(c.doneText || 'Đã đọc và hiểu phần này')}</h3><button class="btn-ghost done-btn" type="button" data-done="${c.id}"><span class="check"></span>Xong</button></div></div>` +
-      `<div class="view-nav"><button class="btn-ghost" type="button" data-view-step="-1">${LEFT}<span class="view-nav__label">Lùi</span></button>` +
-      `<button class="btn-pop btn-next" type="button" data-view-step="1"><span class="btn-next__label" data-prefix="Bài sau: ">Bài sau</span>${RIGHT}</button></div>` +
-      `<p class="foot">${FOOT}</p></div></div></section>`
+      pager + `<p class="foot">${FOOT}</p></div></div></section>`
   }).join('')
+
+  main.querySelectorAll('.view--prose').forEach(v => {
+    const id = v.dataset.view
+    TOC[id] = [...v.querySelectorAll('.doc__body > h2')].map((h, k) => {
+      const sec = document.createElement('div')
+      sec.className = 'read__sec'
+      sec.id = id + '-h' + (k + 1)
+      h.before(sec)
+      let n = h
+      while (n && !(n !== h && n.tagName === 'H2') && !(n.classList && (n.classList.contains('task') || n.classList.contains('view-nav')))) { const nx = n.nextSibling; sec.appendChild(n); n = nx }
+      return [sec.id, h.textContent]
+    })
+  })
+
+  nav.querySelectorAll('.lesson > a[data-go]').forEach(a => {
+    const t = TOC[a.dataset.go]
+    if (!t || !t.length) return
+    a.parentNode.classList.add('has-toc')
+    a.insertAdjacentHTML('afterend', `<ol class="toc" aria-label="Trong bài này">${t.map(([sid, label]) => `<li><button type="button" data-toc="${sid}">${esc(label)}</button></li>`).join('')}</ol>`)
+  })
+
+  const narrow = matchMedia('(max-width:1199px),(max-height:640px)')
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)')
+  const views = [...main.querySelectorAll('.view')]
+  const cur = () => views.find(v => !v.hidden)
+  const figOf = v => v.querySelector('.read__fig')
+  const topLine = v => {
+    const f = figOf(v)
+    if (narrow.matches) return f ? f.getBoundingClientRect().bottom + 14 : 16
+    return main.getBoundingClientRect().top + 14
+  }
+  const probe = v => narrow.matches ? (figOf(v) ? topLine(v) + 90 : innerHeight * 0.3) : main.getBoundingClientRect().top + main.clientHeight * 0.32
+  const active = v => {
+    const y = probe(v), secs = v.querySelectorAll('.read__sec')
+    let a = secs[0] || null
+    for (const s of secs) { if (s.getBoundingClientRect().top <= y) a = s; else break }
+    return a
+  }
+  const stepNow = v => [...v.querySelectorAll('.timeline__steps li')].findIndex(li => li.classList.contains('is-current'))
+  const drive = (v, k) => { v.__k = k; const b = v.querySelector(`.timeline__steps [data-k="${k}"]`); if (b) b.click() }
+  let lock = 0, lockT = 0
+  const sync = () => {
+    const v = cur()
+    if (!v) return
+    const a = active(v)
+    nav.querySelectorAll('.toc [data-toc]').forEach(b => b.classList.toggle('is-on', !!a && b.dataset.toc === a.id))
+    if (!a || Date.now() < lock || a.dataset.step == null) return
+    const k = Number(a.dataset.step)
+    if (stepNow(v) !== k) drive(v, k)
+  }
+  const goSec = sec => {
+    const v = sec.closest('.view'), dy = sec.getBoundingClientRect().top - topLine(v)
+    lock = Date.now() + 800
+    clearTimeout(lockT)
+    lockT = setTimeout(() => { lock = 0; sync() }, 820)
+    ;(narrow.matches ? window : main).scrollBy({ top: dy, behavior: reduced.matches ? 'auto' : 'smooth' })
+    nav.querySelectorAll('.toc [data-toc]').forEach(b => b.classList.toggle('is-on', b.dataset.toc === sec.id))
+  }
+  let raf = 0
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync() }) }
+  main.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onScroll)
+
+  nav.addEventListener('click', e => {
+    const b = e.target.closest('[data-toc]')
+    if (!b) return
+    const sec = document.getElementById(b.dataset.toc), v = sec && sec.closest('.view')
+    if (!sec || v.hidden) return
+    if (sec.dataset.step != null) drive(v, Number(sec.dataset.step))
+    goSec(sec)
+    if (narrow.matches && matchMedia('(max-width:960px)').matches) { const m = document.querySelector('.menu-btn'); if (m) m.click() }
+  })
+
+  views.forEach(v => {
+    new MutationObserver(() => { if (!v.hidden) requestAnimationFrame(() => { v.__k = stepNow(v); sync() }) }).observe(v, { attributes: true, attributeFilter: ['hidden'] })
+    const tl = v.querySelector('.timeline')
+    if (!tl) return
+    new MutationObserver(() => {
+      const k = stepNow(v)
+      if (v.hidden || k < 0 || v.__k === k) return
+      v.__k = k
+      const sec = v.querySelector(`.read__sec[data-step="${k}"]`)
+      if (sec && active(v) !== sec) goSec(sec)
+    }).observe(tl, { subtree: true, attributes: true, attributeFilter: ['class'] })
+  })
 })()

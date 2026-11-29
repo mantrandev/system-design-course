@@ -1,6 +1,6 @@
 CH({
   id: 'c00', mod: 1, crumb: 'Bắt đầu', title: 'Bắt đầu từ đây',
-  subtitle: 'Khoá học 15 bài, mỗi bài là một sơ đồ chạy từng bước. Đây là cách học hiệu quả nhất.',
+  subtitle: 'Khoá học 15 bài. Mỗi bài là một bài đọc ngắn, kèm sơ đồ chạy theo đoạn bạn đang đọc.',
   tags: [['Tiếng Việt', 'blue']],
   html: `
 <h2>Học thế nào cho nhanh</h2>
@@ -11,9 +11,9 @@ CH({
 </div>
 <div class="callout callout--insight"><span class="callout__icon" data-icon="insight"></span><div><div class="callout__title">Ý tưởng chính</div><p>Phỏng vấn system design không chấm đáp án đúng. Nó chấm cách bạn đi từ yêu cầu mơ hồ tới một thiết kế có lý do, và cách bạn nói về đánh đổi (trade-off).</p></div></div>
 <ol class="steps">
-  <li><b>Xem sơ đồ chạy trước khi đọc chữ.</b> Mỗi bước thêm một thành phần; packet chạy trên dây cho thấy chi phí nằm ở đâu.</li>
-  <li><b>Đọc khung bên phải.</b> Tiêu đề nói bước này thay đổi gì, ô màu nói điều cần nhớ.</li>
-  <li><b>Tự nói lại bằng lời của mình.</b> Trước khi bấm “Tiếp”, thử giải thích vì sao thành phần mới cần có mặt.</li>
+  <li><b>Đọc từ trên xuống.</b> Mỗi mục là một bước. Cuộn tới đâu, sơ đồ bên cạnh chuyển tới bước đó: thêm một thành phần, packet chạy trên dây cho thấy chi phí nằm ở đâu.</li>
+  <li><b>Nhìn ô màu.</b> Tiêu đề nói bước này thay đổi gì, ô màu nói điều cần nhớ. Mục lục của bài nằm ở thanh bên trái.</li>
+  <li><b>Làm bài tập cuối bài.</b> Tự trả lời trước, rồi mới mở đáp án. Phần Thuật ngữ gom lại các từ mới của bài.</li>
   <li><b>Ôn bằng trang “Ôn tập”.</b> Con số cần nhớ và đánh đổi của cả khoá nằm gọn ở một trang.</li>
 </ol>
 

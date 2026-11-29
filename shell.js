@@ -13,4 +13,5 @@ const MODULES = [
   { title: '05. Ôn tập', folder: 'orange' }
 ]
 const COURSE = []
+const EXERCISES = {}
 const CH = c => { COURSE.push(c) }
